@@ -29,20 +29,32 @@ class ApiClient extends GetConnect implements GetxService {
       if (kDebugMode) {
         print('Token: $token');
       }
-      _mainHeaders = {'Accept': 'application/json', 'Authorization': 'Bearer $token', 'x-api-version': AppConstants.buildNumber};
+      _mainHeaders = {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+        'x-api-version': AppConstants.buildNumber,
+      };
     } catch (e) {
       log('******** ${e.toString()} ********+', name: "ERROR AT ApiClient()");
     }
   }
 
   void updateHeader(String? token) {
-    _mainHeaders = {'Accept': 'application/json', 'Authorization': 'Bearer $token', 'x-api-version': AppConstants.buildNumber};
+    _mainHeaders = {
+      'Accept': 'application/json',
+      'Authorization': 'Bearer $token',
+      'x-api-version': AppConstants.buildNumber,
+    };
   }
 
   // ---------------------------------------------------------------------------
   // 🔵 RETRY LOGIC FOR GETX REQUESTS
   // ---------------------------------------------------------------------------
-  Future<Response> _retryGetxRequest(Future<Response> Function() requestFn, {int retries = 3, Duration delay = const Duration(milliseconds: 50)}) async {
+  Future<Response> _retryGetxRequest(
+    Future<Response> Function() requestFn, {
+    int retries = 3,
+    Duration delay = const Duration(milliseconds: 50),
+  }) async {
     int attempt = 0;
 
     while (true) {
@@ -67,7 +79,11 @@ class ApiClient extends GetConnect implements GetxService {
   // ---------------------------------------------------------------------------
   // 🔵 RETRY LOGIC FOR HTTP PACKAGE
   // ---------------------------------------------------------------------------
-  Future<http.Response> _retryHttp(Future<http.Response> Function() requestFn, {int retries = 2, Duration delay = const Duration(milliseconds: 700)}) async {
+  Future<http.Response> _retryHttp(
+    Future<http.Response> Function() requestFn, {
+    int retries = 2,
+    Duration delay = const Duration(milliseconds: 700),
+  }) async {
     int attempt = 0;
 
     while (true) {
@@ -76,7 +92,10 @@ class ApiClient extends GetConnect implements GetxService {
       } catch (e) {
         if (attempt >= retries) rethrow;
 
-        if (e is SocketException || e is HttpException || e.toString().contains("Connection closed") || e.toString().contains("HandshakeException")) {
+        if (e is SocketException ||
+            e is HttpException ||
+            e.toString().contains("Connection closed") ||
+            e.toString().contains("HandshakeException")) {
           await Future.delayed(delay);
           attempt++;
           continue;
@@ -90,17 +109,32 @@ class ApiClient extends GetConnect implements GetxService {
   // ---------------------------------------------------------------------------
   // 🔵 GET DATA
   // ---------------------------------------------------------------------------
-  Future<Response> getData(String uri, {Map<String, dynamic>? query, String? contentType, Map<String, String>? headers, Function(dynamic)? decoder}) async {
+  Future<Response> getData(
+    String uri, {
+    Map<String, dynamic>? query,
+    String? contentType,
+    Map<String, String>? headers,
+    Function(dynamic)? decoder,
+  }) async {
     try {
       Response response = await _retryGetxRequest(() {
-        return get(uri, contentType: contentType, query: query, headers: headers ?? _mainHeaders, decoder: decoder);
+        return get(
+          uri,
+          contentType: contentType,
+          query: query,
+          headers: headers ?? _mainHeaders,
+          decoder: decoder,
+        );
       });
 
       if (response.statusCode != 200) {
         markError(url: uri, method: "GET", respon: response);
       }
 
-      log("Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}", name: "URI");
+      log(
+        "Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}",
+        name: "URI",
+      );
       log(headers?.toString() ?? _mainHeaders.toString(), name: "URIheaders");
       return handleResponse(response);
     } catch (e) {
@@ -122,14 +156,25 @@ class ApiClient extends GetConnect implements GetxService {
   }) async {
     try {
       Response response = await _retryGetxRequest(() {
-        return post(uri, body, query: query, contentType: contentType, headers: headers ?? _mainHeaders, decoder: decoder, uploadProgress: uploadProgress);
+        return post(
+          uri,
+          body,
+          query: query,
+          contentType: contentType,
+          headers: headers ?? _mainHeaders,
+          decoder: decoder,
+          uploadProgress: uploadProgress,
+        );
       });
 
       if (response.statusCode != 200) {
         markError(url: uri, method: "POST", respon: response);
       }
 
-      log("Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}", name: "POST URI");
+      log(
+        "Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}",
+        name: "POST URI",
+      );
       log(body.toString(), name: "POST URI");
       return handleResponse(response);
     } catch (e) {
@@ -151,13 +196,24 @@ class ApiClient extends GetConnect implements GetxService {
   }) async {
     try {
       Response response = await _retryGetxRequest(() {
-        return put(uri, body, query: query, contentType: contentType, headers: headers ?? _mainHeaders, decoder: decoder, uploadProgress: uploadProgress);
+        return put(
+          uri,
+          body,
+          query: query,
+          contentType: contentType,
+          headers: headers ?? _mainHeaders,
+          decoder: decoder,
+          uploadProgress: uploadProgress,
+        );
       });
 
       if (response.statusCode != 200) {
         markError(url: uri, method: "PUT", respon: response);
       }
-      log("Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}", name: "PUT URI");
+      log(
+        "Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}",
+        name: "PUT URI",
+      );
 
       return handleResponse(response);
     } catch (e) {
@@ -179,14 +235,25 @@ class ApiClient extends GetConnect implements GetxService {
   }) async {
     try {
       Response response = await _retryGetxRequest(() {
-        return patch(uri, body, query: query, contentType: contentType, headers: headers ?? _mainHeaders, decoder: decoder, uploadProgress: uploadProgress);
+        return patch(
+          uri,
+          body,
+          query: query,
+          contentType: contentType,
+          headers: headers ?? _mainHeaders,
+          decoder: decoder,
+          uploadProgress: uploadProgress,
+        );
       });
 
       if (response.statusCode != 200) {
         markError(url: uri, method: "PATCH", respon: response);
       }
 
-      log("Base-Url: ${AppConstants.baseUrl}\nmain-Url: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}", name: "PATCH URI");
+      log(
+        "Base-Url: ${AppConstants.baseUrl}\nmain-Url: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}",
+        name: "PATCH URI",
+      );
 
       return handleResponse(response);
     } catch (e) {
@@ -197,16 +264,31 @@ class ApiClient extends GetConnect implements GetxService {
   // ---------------------------------------------------------------------------
   // 🔵 DELETE DATA
   // ---------------------------------------------------------------------------
-  Future<Response> deleteData(String uri, {Map<String, dynamic>? query, String? contentType, Map<String, String>? headers, Function(dynamic)? decoder}) async {
+  Future<Response> deleteData(
+    String uri, {
+    Map<String, dynamic>? query,
+    String? contentType,
+    Map<String, String>? headers,
+    Function(dynamic)? decoder,
+  }) async {
     try {
       Response response = await _retryGetxRequest(() {
-        return delete(uri, headers: headers ?? _mainHeaders, contentType: contentType, query: query, decoder: decoder);
+        return delete(
+          uri,
+          headers: headers ?? _mainHeaders,
+          contentType: contentType,
+          query: query,
+          decoder: decoder,
+        );
       });
 
       if (response.statusCode != 200) {
         markError(url: uri, method: "DELETE", respon: response);
       }
-      log("Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}", name: "Delete URI");
+      log(
+        "Base Url: ${AppConstants.baseUrl}\nmainUrl: $uri \nTOKEN: $token \nstatusCode: ${response.statusCode}",
+        name: "Delete URI",
+      );
 
       return handleResponse(response);
     } catch (e) {
@@ -225,12 +307,23 @@ class ApiClient extends GetConnect implements GetxService {
     if (response.hasError && response.body != null && response.body is! String) {
       if (response.body.toString().startsWith('{errors: [{code:')) {
         ErrorResponse errorResponse = ErrorResponse.fromJson(response.body);
-        result = Response(statusCode: response.statusCode, body: response.body, statusText: errorResponse.errors[0].message);
+        result = Response(
+          statusCode: response.statusCode,
+          body: response.body,
+          statusText: errorResponse.errors[0].message,
+        );
       } else if (response.body.toString().startsWith('{message')) {
-        result = Response(statusCode: response.statusCode, body: response.body, statusText: response.body['message']);
+        result = Response(
+          statusCode: response.statusCode,
+          body: response.body,
+          statusText: response.body['message'],
+        );
       }
     } else if (response.hasError && response.body == null) {
-      result = const Response(statusCode: 0, statusText: 'Connection to API server failed due to internet connection');
+      result = const Response(
+        statusCode: 0,
+        statusText: 'Connection to API server failed due to internet connection',
+      );
     }
     return result;
   }
@@ -267,22 +360,29 @@ class ApiClient extends GetConnect implements GetxService {
     }
   }
 
-  Future<http.Response?> markError({required String url, required String method, required Response respon}) async {
+  Future<http.Response?> markError({
+    required String url,
+    required String method,
+    required Response respon,
+  }) async {
     try {
       if (respon.statusCode == 401) {
         handleUnauthorize();
       }
       if (kDebugMode) return null;
 
-      final uri = Uri.parse("https://automation.appdid.work/webhook/1feffbf3-8094-4b58-9b62-8e0a5f56b5a6").replace(
-        queryParameters: {
-          'project_name': AppConstants.appName,
-          'api_url': url,
-          "method": method,
-          "status_code": respon.statusCode.toString(),
-          "error_message": getErrorMessage(respon),
-        },
-      );
+      final uri =
+          Uri.parse(
+            "https://automation.appdid.work/webhook/1feffbf3-8094-4b58-9b62-8e0a5f56b5a6",
+          ).replace(
+            queryParameters: {
+              'project_name': AppConstants.appName,
+              'api_url': url,
+              "method": method,
+              "status_code": respon.statusCode.toString(),
+              "error_message": getErrorMessage(respon),
+            },
+          );
 
       log('Sending request to $uri');
 
